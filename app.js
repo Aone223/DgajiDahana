@@ -59,7 +59,8 @@ function hitung(o){
     if(!lewat){base=atas50?5.5:3.5;kalc='Hari biasa · DTH '+(atas50?'di atas':'di bawah')+' 50 Ton';}
     else{base=5.5;lembur=rM/30;kalc='Hari biasa · lembur ×2 / 30 mnt';}
   }
-  var amb=o.pengambilan?1:0;
+  /* pengambilan = 30 menit, dikali seperti lembur: hari biasa/Sabtu ×2 = 1 jam, Minggu/tanggal merah ×4 = 2 jam */
+  var amb=o.pengambilan?((o.type==='minggu'||o.type==='merah')?2:1):0;
   return {base:base,lembur:lembur,ambil:amb,total:base+lembur+amb,bulat:bulat,lewat:lewat,atas50:atas50,kalc:kalc,forced:(lewat&&!o.atas50)};
 }
 function isOff(){return $('off').checked;}
@@ -98,7 +99,7 @@ function renderResult(){
   lastTotal=r.total;
   var h='<div class="brow"><span>'+r.kalc+'</span><span>'+jamTxt(r.base)+'</span></div>';
   if(r.lembur>0)h+='<div class="brow"><span>Lembur (pulang → '+fmt(r.bulat)+')</span><span>+'+jamTxt(r.lembur)+'</span></div>';
-  if(r.ambil>0)h+='<div class="brow"><span>Ikut Pengambilan</span><span>+1 jam</span></div>';
+  if(r.ambil>0)h+='<div class="brow"><span>Ikut Pengambilan (30 mnt ×'+(r.ambil*2)+')</span><span>+'+jamTxt(r.ambil)+'</span></div>';
   h+='<div class="brow tot"><span>Total Jam Kerja</span><span>'+jamTxt(r.total)+'</span></div>';
   if(r.forced)h+='<div class="note">⚠️ <span>Pulang lewat jam 5 otomatis dihitung <b>di atas 50 Ton</b>.</span></div>';
   bd.innerHTML=h;}
@@ -161,7 +162,7 @@ function recBreakdown(r){
     '<div class="dsep"></div>'+
     '<div class="drow"><span>Jam normal</span><b>'+jamTxt(h.base)+'</b></div>';
   if(h.lembur>0)x+='<div class="drow"><span>Lembur</span><b>+'+jamTxt(h.lembur)+'</b></div>';
-  if(h.ambil>0)x+='<div class="drow"><span>Pengambilan</span><b>+1 jam</b></div>';
+  if(h.ambil>0)x+='<div class="drow"><span>Pengambilan (30 mnt ×'+(h.ambil*2)+')</span><b>+'+jamTxt(h.ambil)+'</b></div>';
   var s=getSet()||{};
   x+='<div class="drow tot"><span>Total jam kerja</span><b>'+jamTxt(r.total)+'</b></div>'+
      '<div class="drow muted"><span>Nilai lembur hari ini</span><b>'+rupiah(r.total*(s.tLembur||0))+'</b></div>';
