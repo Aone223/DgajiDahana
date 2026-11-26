@@ -21,6 +21,9 @@ var FX=(function(){
     makeBg(document.getElementById('onboard'));
     var bg=makeBg(document.querySelector('.shell'));if(!bg)return;
     /* parallax halus mengikuti kursor (laptop) */
+    /* HP dengan prosesor/RAM kecil: background tidak bergerak */
+    try{if((navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||(navigator.deviceMemory&&navigator.deviceMemory<=2))
+      document.documentElement.classList.add('fx-lite');}catch(e){}
     if(fine()&&!calm()){var raf=0;
       window.addEventListener('pointermove',function(e){if(raf)return;raf=requestAnimationFrame(function(){raf=0;
         bg.style.setProperty('--px',((e.clientX/innerWidth)-.5).toFixed(3));
