@@ -46,22 +46,25 @@ function periodNote(k){var p=k.split('-'),y=+p[0],m=+p[1]-1;var sm=m-1,sy=y;if(s
 /* pembulatan menit jam pulang: 0–16 -> :00 (ke bawah), 17–46 -> :30, 47–59 -> jam berikutnya */
 function bulatkan(m){var h=Math.floor(m/60),mm=m%60;if(mm<17)return h*60;if(mm<47)return h*60+30;return (h+1)*60;}
 function hitung(o){
+  /* Jam dasar SELALU mengikuti pilihan DTH (tidak diubah walau lembur).
+     Lembur (pulang lewat 17:00 setelah dibulatkan) ditambahkan di atas jam dasar. */
   var bulat=o.jamPulang!=null?bulatkan(o.jamPulang):null;
-  var lewat=bulat!=null&&bulat>CUT;var atas50=lewat?true:o.atas50;
+  var lewat=bulat!=null&&bulat>CUT;var atas50=!!o.atas50;
   var base=0,lembur=0,kalc='',rM=lewat?bulat-CUT:0;
+  var dth=' · DTH '+(atas50?'di atas':'di bawah')+' 50 Ton';
   if(o.type==='minggu'||o.type==='merah'){var nm=o.type==='merah'?'Tanggal merah':'Minggu';
-    if(!lewat){base=atas50?25:21;kalc=nm+' · DTH '+(atas50?'di atas':'di bawah')+' 50 Ton';}
-    else{base=25;lembur=rM/15;kalc=nm+' · lembur ×4 / 30 mnt';}
+    base=atas50?25:21;kalc=nm+dth;
+    if(lewat)lembur=rM/15;   /* ×4 : 30 mnt = 2 jam */
   }else if(o.type==='sabtu'){
-    if(!lewat){base=atas50?9.5:7.5;kalc='Sabtu · DTH '+(atas50?'di atas':'di bawah')+' 50 Ton';}
-    else{base=9.5;lembur=rM/30;kalc='Sabtu · lembur ×2 / 30 mnt';}
+    base=atas50?9.5:7.5;kalc='Sabtu'+dth;
+    if(lewat)lembur=rM/30;   /* ×2 : 30 mnt = 1 jam */
   }else{
-    if(!lewat){base=atas50?5.5:3.5;kalc='Hari biasa · DTH '+(atas50?'di atas':'di bawah')+' 50 Ton';}
-    else{base=5.5;lembur=rM/30;kalc='Hari biasa · lembur ×2 / 30 mnt';}
+    base=atas50?5.5:3.5;kalc='Hari biasa'+dth;
+    if(lewat)lembur=rM/30;   /* ×2 : 30 mnt = 1 jam */
   }
   /* pengambilan = 30 menit, dikali seperti lembur: hari biasa/Sabtu ×2 = 1 jam, Minggu/tanggal merah ×4 = 2 jam */
   var amb=o.pengambilan?((o.type==='minggu'||o.type==='merah')?2:1):0;
-  return {base:base,lembur:lembur,ambil:amb,total:base+lembur+amb,bulat:bulat,lewat:lewat,atas50:atas50,kalc:kalc,forced:(lewat&&!o.atas50)};
+  return {base:base,lembur:lembur,ambil:amb,total:base+lembur+amb,bulat:bulat,lewat:lewat,atas50:atas50,kalc:kalc};
 }
 function isOff(){return $('off').checked;}
 function curInput(){return {type:dayType($('tanggal').value),
@@ -98,10 +101,9 @@ function renderResult(){
   if(lastTotal!==null&&lastTotal!==r.total){big.classList.remove('bump');void big.offsetWidth;big.classList.add('bump');}
   lastTotal=r.total;
   var h='<div class="brow"><span>'+r.kalc+'</span><span>'+jamTxt(r.base)+'</span></div>';
-  if(r.lembur>0)h+='<div class="brow"><span>Lembur (pulang → '+fmt(r.bulat)+')</span><span>+'+jamTxt(r.lembur)+'</span></div>';
+  if(r.lembur>0)h+='<div class="brow"><span>Lembur ×'+((i.type==='minggu'||i.type==='merah')?4:2)+' (pulang → '+fmt(r.bulat)+')</span><span>+'+jamTxt(r.lembur)+'</span></div>';
   if(r.ambil>0)h+='<div class="brow"><span>Ikut Pengambilan (30 mnt ×'+(r.ambil*2)+')</span><span>+'+jamTxt(r.ambil)+'</span></div>';
   h+='<div class="brow tot"><span>Total Jam Kerja</span><span>'+jamTxt(r.total)+'</span></div>';
-  if(r.forced)h+='<div class="note">⚠️ <span>Pulang lewat jam 5 otomatis dihitung <b>di atas 50 Ton</b>.</span></div>';
   bd.innerHTML=h;}
 
 /* ========== PERIODE (gaji 21–20) ========== */
