@@ -1,7 +1,7 @@
 /* Service worker DGaji — NETWORK-FIRST: selalu ambil versi terbaru,
    cache hanya dipakai saat offline. Ganti VERSI tiap update. */
-var VERSI='dgaji-v18';
-var ASSETS=['./','./index.html','./styles.css?v=18','./libur.js?v=18','./app.js?v=18','./logo-dark.png','./logo-light.png',
+var VERSI='dgaji-v20';
+var ASSETS=['./','./index.html','./styles.css?v=20','./libur.js?v=20','./fx.js?v=20','./app.js?v=20','./logo-dark.png','./logo-light.png',
   './icon-192.png','./icon-512.png','./manifest.json'];
 
 self.addEventListener('install',function(e){
